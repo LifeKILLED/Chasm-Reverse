@@ -1,0 +1,34 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			// Запуск/отладка игры с предварительной сборкой.
+			// Рабочая директория - run/ (шейдеры, конфиг, сейвы).
+			// Оригинальный CSM.BIN берётся прямо из папки с игрой через --csm.
+			"name": "PanzerChasm (сборка + отладка)",
+			"type": "cppvsdbg",
+			"request": "launch",
+			"program": "${workspaceFolder}/run/PanzerChasm.exe",
+			"args": [
+				"--csm",
+				"D:/SteamLibrary/steamapps/common/Chasm The Rift/Chasm The Rift Original/GAME/CHASM/CSM.BIN"
+			],
+			"cwd": "${workspaceFolder}/run",
+			"preLaunchTask": "Build & copy runtime",
+			"console": "integratedTerminal"
+		},
+		{
+			// Быстрый запуск уже собранной версии (без пересборки).
+			"name": "PanzerChasm (без пересборки)",
+			"type": "cppvsdbg",
+			"request": "launch",
+			"program": "${workspaceFolder}/run/PanzerChasm.exe",
+			"args": [
+				"--csm",
+				"D:/SteamLibrary/steamapps/common/Chasm The Rift/Chasm The Rift Original/GAME/CHASM/CSM.BIN"
+			],
+			"cwd": "${workspaceFolder}/run",
+			"console": "integratedTerminal"
+		}
+	]
+}

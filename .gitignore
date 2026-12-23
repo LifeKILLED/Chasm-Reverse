@@ -44,3 +44,7 @@ MapToTGAConverter
 ObjToTGAConverter
 PaletteExtractor
 PanzerChasm
+
+# VS Code build/runtime folders
+build/
+run/

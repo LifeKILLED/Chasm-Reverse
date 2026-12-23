@@ -1,0 +1,37 @@
+{
+	// ==== CMake ====
+	"cmake.cmakePath": "cmake",
+	"cmake.generator": "Ninja",
+	"cmake.buildDirectory": "${workspaceFolder}/build",
+	"cmake.configureOnOpen": false,
+	"cmake.configureSettings": {
+		"CMAKE_BUILD_TYPE": "Debug",
+		"SDL2_PATH": "D:/SDL2-2.32.10",
+		"BUILD_TOOLS": "ON"
+	},
+
+	// ==== C/C++ ====
+	"C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+	"C_Cpp.default.cppStandard": "c++11",
+	"C_Cpp.default.intelliSenseMode": "windows-msvc-x64",
+	"C_Cpp.default.includePath": [
+		"${workspaceFolder}/**",
+		"${workspaceFolder}/src",
+		"${workspaceFolder}/src/panzer_ogl_lib",
+		"D:/SDL2-2.32.10/include"
+	],
+	"C_Cpp.default.defines": [
+		"_CRT_SECURE_NO_WARNINGS",
+		"UNICODE",
+		"_UNICODE"
+	],
+
+	// ==== Files ====
+	"files.associations": {
+		"*.inl": "cpp"
+	},
+	"search.exclude": {
+		"**/build": true,
+		"**/run": true
+	}
+}

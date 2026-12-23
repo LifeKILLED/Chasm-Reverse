@@ -1,0 +1,121 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			// Конфигурация CMake (Debug). Испольует Ninja + MSVC из VS 2022 Build Tools.
+			"label": "CMake: Configure (Debug)",
+			"type": "shell",
+			"command": "${workspaceFolder}/.vscode/scripts/msvc-cmake.cmd",
+			"args": [
+				"-S", "${workspaceFolder}",
+				"-B", "${workspaceFolder}/build",
+				"-G", "Ninja",
+				"-DCMAKE_BUILD_TYPE=Debug",
+				"-DSDL2_PATH=D:/SDL2-2.32.10",
+				"-DBUILD_TOOLS=ON"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "silent",
+				"panel": "shared"
+			}
+		},
+		{
+			// Конфигурация CMake (Release).
+			"label": "CMake: Configure (Release)",
+			"type": "shell",
+			"command": "${workspaceFolder}/.vscode/scripts/msvc-cmake.cmd",
+			"args": [
+				"-S", "${workspaceFolder}",
+				"-B", "${workspaceFolder}/build",
+				"-G", "Ninja",
+				"-DCMAKE_BUILD_TYPE=Release",
+				"-DSDL2_PATH=D:/SDL2-2.32.10",
+				"-DBUILD_TOOLS=ON"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "silent",
+				"panel": "shared"
+			}
+		},
+		{
+			// Сборка (требует предварительной конфигурации).
+			"label": "Build",
+			"type": "shell",
+			"command": "${workspaceFolder}/.vscode/scripts/msvc-cmake.cmd",
+			"args": [
+				"--build", "${workspaceFolder}/build"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"problemMatcher": ["$msCompile"],
+			"presentation": {
+				"reveal": "always",
+				"panel": "shared"
+			}
+		},
+		{
+			// Копирование exe, SDL2.dll и шейдеров в папку run/ для запуска.
+			"label": "Copy runtime files",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy", "Bypass",
+				"-File", "${workspaceFolder}/.vscode/scripts/copy-runtime.ps1"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "silent",
+				"panel": "shared"
+			}
+		},
+		{
+			// Сборка + копирование рантайм-файлов.
+			"label": "Build & copy runtime",
+			"dependsOrder": "sequence",
+			"dependsOn": [
+				"Build",
+				"Copy runtime files"
+			],
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "never",
+				"panel": "shared"
+			}
+		},
+		{
+			// Запуск игры из папки run/ с оригинальным CSM.BIN.
+			"label": "Run game",
+			"type": "shell",
+			"command": "${workspaceFolder}/run/PanzerChasm.exe",
+			"args": [
+				"--csm", "D:/SteamLibrary/steamapps/common/Chasm The Rift/Chasm The Rift Original/GAME/CHASM/CSM.BIN"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}/run"
+			},
+			"dependsOn": ["Build & copy runtime"],
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		}
+	]
+}

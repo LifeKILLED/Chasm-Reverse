@@ -1,0 +1,26 @@
+{
+	"version": 4,
+	"configurations": [
+		{
+			"name": "Win32",
+			"compilerPath": "D:/Visual Studio/Visual Studio 2022 Build Tools/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe",
+			"cStandard": "c11",
+			"cppStandard": "c++11",
+			"intelliSenseMode": "windows-msvc-x64",
+			"includePath": [
+				"${workspaceFolder}/**",
+				"${workspaceFolder}/src",
+				"${workspaceFolder}/src/panzer_ogl_lib",
+				"D:/SDL2-2.32.10/include"
+			],
+			"defines": [
+				"_CRT_SECURE_NO_WARNINGS",
+				"UNICODE",
+				"_UNICODE"
+			]
+		}
+	],
+	"env": {
+		"MSVC": "D:/Visual Studio/Visual Studio 2022 Build Tools"
+	}
+}
