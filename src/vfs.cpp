@@ -25,8 +25,10 @@ struct FileInfoPacked
 // Own replacement for nonstandard strncasecmp
 static bool StringEquals( const char* const s0, const char* const s1, const unsigned int max_length )
 {
-	unsigned int i= 0;
-	while( s0[i] != '\0' && s1[i] != '\0' && i < max_length )
+	unsigned int i= 0u;
+	// Bounds check must be done before reading, because strings may have no
+	// null-terminator if their length is equal to max_length.
+	while( i < max_length && s0[i] != '\0' && s1[i] != '\0' )
 	{
 		if( std::tolower( s0[i] ) != std::tolower( s1[i] ) )
 			return false;
