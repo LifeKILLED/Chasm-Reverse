@@ -408,11 +408,21 @@ void MapState::Tick( const Time current_time )
 			continue;
 		}
 
-		if( age_s < c_light_life_time_s * 0.5f )
-			light_flash.intensity= age_s * 2.0f / c_light_life_time_s;
+		if( light_flash.is_instant )
+		{
+			// Instant light: full intensity at birth, quadratic decay to zero.
+			const float decay= ( c_light_life_time_s - age_s ) / c_light_life_time_s;
+			light_flash.intensity= decay * decay;
+		}
 		else
-			light_flash.intensity= ( c_light_life_time_s - age_s ) * 2.0f / c_light_life_time_s;
-		light_flash.intensity= light_flash.intensity * light_flash.intensity; // Make quadratic.
+		{
+			if( age_s < c_light_life_time_s * 0.5f )
+				light_flash.intensity= age_s * 2.0f / c_light_life_time_s;
+			else
+				light_flash.intensity= ( c_light_life_time_s - age_s ) * 2.0f / c_light_life_time_s;
+
+			light_flash.intensity= light_flash.intensity * light_flash.intensity; // Make quadratic.
+		}
 
 		i++;
 	}
@@ -520,7 +530,16 @@ void MapState::ProcessMessage( const Messages::StaticLightState& message )
 	if( message.light_index >= static_lights_extinguished_.size() )
 		return;
 
+	const bool was_extinguished= static_lights_extinguished_[ message.light_index ];
 	static_lights_extinguished_[ message.light_index ]= message.extinguished;
+
+	if( message.extinguished && !was_extinguished )
+	{
+		// Spawn instant light pop at the extinguished light position, because the
+		// baked light is removed from lightmaps immediately and regular light flashes
+		// fade-in, so a short darkness flicker would be visible otherwise.
+		SpawnLightFlash( map_data_->lights[ message.light_index ].pos, true );
+	}
 }
 
 void MapState::ProcessMessage( const Messages::SpriteEffectBirth& message )
@@ -888,7 +907,7 @@ void MapState::ProcessMessage( const Messages::LightSourceDeath& message )
 	light_sources_.erase( message.light_source_id );
 }
 
-void MapState::SpawnLightFlash( const m_Vec2& pos )
+void MapState::SpawnLightFlash( const m_Vec2& pos, const bool is_instant )
 {
 	light_flashes_.emplace_back();
 	LightFlash& light= light_flashes_.back();
@@ -896,6 +915,7 @@ void MapState::SpawnLightFlash( const m_Vec2& pos )
 	light.pos= pos;
 	light.birth_time= last_tick_time_;
 	light.intensity= 0.0f;
+	light.is_instant= is_instant;
 	// TODO - use blinking
 }
 

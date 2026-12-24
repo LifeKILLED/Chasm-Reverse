@@ -46,6 +46,26 @@ const m_Vec2 g_identity_shadow_uv_scale(
 	1.0f / float( MapData::c_map_size ), 1.0f / float( MapData::c_map_size ) );
 const m_Vec2 g_identity_shadow_uv_offset= m_Vec2( 0.0f, 0.0f );
 
+// Collects indexes of static lights, which affect the wall: distance from the light
+// position to the wall segment is not greater than the light outer radius.
+void CollectWallLights(
+	const MapData& map_data,
+	const m_Vec2& vert_pos0, const m_Vec2& vert_pos1,
+	std::vector<unsigned int>& out_lights )
+{
+	for( unsigned int i= 0u; i < map_data.lights.size(); i++ )
+	{
+		const MapData::Light& light= map_data.lights[i];
+
+		if( light.power <= 1.0f )
+			continue;
+		if( DistanceToLineSegment( light.pos, vert_pos0, vert_pos1 ) > light.outer_radius )
+			continue;
+
+		out_lights.push_back( i );
+	}
+}
+
 } // namespace
 
 static void CreateFullbrightLightmapDummy( r_Texture& texture, const bool use_hd_dynamic_lightmap )
@@ -838,26 +858,10 @@ void MapLight::PrepareWallLights( const MapData& map_data )
 
 	wall_lights_.assign( static_walls_count + map_data.dynamic_walls.size(), std::vector<unsigned int>() );
 
-	const auto collect_lights=
-	[&]( const m_Vec2& vert_pos0, const m_Vec2& vert_pos1, std::vector<unsigned int>& out_lights )
-	{
-		for( unsigned int i= 0u; i < map_data.lights.size(); i++ )
-		{
-			const MapData::Light& light= map_data.lights[i];
-
-			if( light.power <= 1.0f )
-				continue;
-			if( DistanceToLineSegment( light.pos, vert_pos0, vert_pos1 ) > light.outer_radius )
-				continue;
-
-			out_lights.push_back( i );
-		}
-	};
-
 	for( unsigned int w= 0u; w < static_walls_count; w++ )
 	{
 		const MapData::Wall& wall= map_data.static_walls[w];
-		collect_lights( wall.vert_pos[0], wall.vert_pos[1], wall_lights_[w] );
+		CollectWallLights( map_data, wall.vert_pos[0], wall.vert_pos[1], wall_lights_[w] );
 	}
 
 	// Note: dynamic walls are moved, so this list is only initial state. ExtinguishLight
@@ -865,8 +869,16 @@ void MapLight::PrepareWallLights( const MapData& map_data )
 	for( unsigned int w= 0u; w < map_data.dynamic_walls.size(); w++ )
 	{
 		const MapData::Wall& wall= map_data.dynamic_walls[w];
-		collect_lights( wall.vert_pos[0], wall.vert_pos[1], wall_lights_[ static_walls_count + w ] );
+		CollectWallLights( map_data, wall.vert_pos[0], wall.vert_pos[1], wall_lights_[ static_walls_count + w ] );
 	}
+}
+
+bool MapLight::IsLightExtinguished(
+	const unsigned int light_index,
+	const std::vector<bool>& static_lights_extinguished ) const
+{
+	return light_index < static_lights_extinguished.size() &&
+		static_lights_extinguished[ light_index ];
 }
 
 void MapLight::ExtinguishLight(
@@ -885,13 +897,6 @@ void MapLight::ExtinguishLight(
 		return; // This light is not added to base lightmaps.
 
 	const std::vector<bool>& static_lights_extinguished= map_state.GetStaticLightsExtinguished();
-
-	const auto is_light_extinguished=
-	[&]( const unsigned int index ) -> bool
-	{
-		return index < static_lights_extinguished.size() &&
-			static_lights_extinguished[ index ];
-	};
 
 	const unsigned int static_walls_count= map_data_->static_walls.size();
 
@@ -936,7 +941,7 @@ void MapLight::ExtinguishLight(
 
 		for( const unsigned int other_index : wall_light_list )
 		{
-			if( is_light_extinguished( other_index ) )
+			if( IsLightExtinguished( other_index, static_lights_extinguished ) )
 				continue;
 
 			DrawWallsLight(
@@ -981,7 +986,7 @@ void MapLight::ExtinguishLight(
 		{
 			const MapData::Light& light= map_data_->lights[ other_index ];
 
-			if( light.power <= 1.0f || is_light_extinguished( other_index ) )
+			if( light.power <= 1.0f || IsLightExtinguished( other_index, static_lights_extinguished ) )
 				continue;
 			if( DistanceToLineSegment( light.pos, wall.vert_pos[0], wall.vert_pos[1] ) > light.outer_radius )
 				continue;
@@ -1010,7 +1015,7 @@ void MapLight::ExtinguishLight(
 
 	for( const unsigned int other_index : island.floor_overlap_lights )
 	{
-		if( is_light_extinguished( other_index ) )
+		if( IsLightExtinguished( other_index, static_lights_extinguished ) )
 			continue;
 
 		DrawFloorLight( map_data_->lights[ other_index ], &light_islands_[ other_index ] );

@@ -128,6 +128,7 @@ public:
 		m_Vec2 pos;
 		Time birth_time= Time::FromSeconds(0);
 		float intensity; // [ 0; 1 ]
+		bool is_instant= false; // Light appears at full intensity immediately, without fade-in.
 	};
 
 	typedef std::vector<LightFlash> LightFlashes;
@@ -211,7 +212,7 @@ private:
 	};
 
 private:
-	void SpawnLightFlash( const m_Vec2& pos );
+	void SpawnLightFlash( const m_Vec2& pos, const bool is_instant= false );
 
 private:
 	const MapDataConstPtr map_data_;

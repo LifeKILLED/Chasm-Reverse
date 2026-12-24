@@ -75,6 +75,9 @@ private:
 	void PrepareWallLights( const MapData& map_data );
 	void UpdateLightOnDynamicWalls( const MapState& map_state );
 
+	// Returns true if static light is marked as extinguished in the map state.
+	bool IsLightExtinguished( unsigned int light_index, const std::vector<bool>& static_lights_extinguished ) const;
+
 	// "island" == nullptr - draw light with full shadowmap (dynamic lights, shadowmap is cleared).
 	void DrawFloorLight( const MapData::Light& light, const LightIsland* island );
 	void DrawWallsLight(
