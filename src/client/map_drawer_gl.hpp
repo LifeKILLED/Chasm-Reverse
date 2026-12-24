@@ -264,6 +264,9 @@ private:
 
 	MapLight map_light_;
 
+	// Flags of static lights, for which ExtinguishLight is already called.
+	std::vector<bool> static_lights_extinguished_handled_;
+
 	// Reuse vector (do not create new vector each frame).
 	std::vector<const MapState::SpriteEffect*> sorted_sprites_;
 };

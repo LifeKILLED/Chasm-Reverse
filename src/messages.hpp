@@ -24,7 +24,7 @@ enum class MessageId : unsigned char
 namespace Messages
 {
 
-constexpr unsigned int c_protocol_version= 106u; // Increment each time, when protocol changed.
+constexpr unsigned int c_protocol_version= 107u; // Increment each time, when protocol changed.
 
 typedef short CoordType;
 typedef unsigned short AngleType;
@@ -161,6 +161,17 @@ struct StaticModelState : public MessageBase
 	bool animation_playing;
 
 	unsigned char model_id;
+};
+
+// State of a static map light (decorative light of a map model, e.g. a lamp).
+// Sent when a breakable model with a linked light is destroyed, so the client
+// can remove this light from the baked lightmaps.
+struct StaticLightState : public MessageBase
+{
+	DEFINE_MESSAGE_CONSTRUCTOR(StaticLightState)
+
+	unsigned short light_index;
+	bool extinguished;
 };
 
 struct SpriteEffectBirth : public MessageBase

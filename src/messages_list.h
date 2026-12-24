@@ -39,6 +39,7 @@ MESSAGE_FUNC(MonsterBirth)
 MESSAGE_FUNC(MonsterDeath)
 MESSAGE_FUNC(TextMessage)
 MESSAGE_FUNC(DynamicTextMessage)
+MESSAGE_FUNC(StaticLightState)
 
 // Unrealiable client to server
 MESSAGE_FUNC(PlayerMove)

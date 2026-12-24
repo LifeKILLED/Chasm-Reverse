@@ -293,6 +293,11 @@ private:
 	void ProcessWind( const MapData::Procedure::ActionCommand& command, bool activate );
 	void ProcessDeathZone( const MapData::Procedure::ActionCommand& command, bool activate );
 	void DestroyModel( unsigned int model_index );
+
+	// Returns index of static map light, which position is near of the given one,
+	// or map_data_->lights.size(), if there is no such light. Decorative lights of
+	// breakable models (lamps) are placed at model positions with a small offset.
+	unsigned int FindLightIndexNear( const m_Vec2& pos ) const;
 	void DoExplosionDamage(
 		const m_Vec3& explosion_center, float explosion_radius,
 		int base_damage, EntityId explosion_owner_monster_id, Time current_time );
@@ -347,6 +352,10 @@ private:
 	bool map_end_triggered_= false;
 
 	StaticModels static_models_;
+
+	// Flags of static map lights, which are extinguished, because their model is destroyed.
+	std::vector<bool> static_lights_extinguished_;
+
 	Items items_;
 
 	Rockets rockets_;
@@ -378,6 +387,7 @@ private:
 	std::vector<Messages::MapEventSound> map_events_sounds_messages_;
 	std::vector<Messages::MonsterLinkedSound> monster_linked_sounds_messages_;
 	std::vector<Messages::MonsterSound> monsters_sounds_messages_;
+	std::vector<Messages::StaticLightState> static_lights_state_messages_;
 
 	// Put large objects here.
 

@@ -169,6 +169,7 @@ public:
 	const RocketsContainer& GetRockets() const;
 	const DynamicItemsContainer& GetDynamicItems() const;
 	const LightFlashes& GetLightFlashes() const;
+	const std::vector<bool>& GetStaticLightsExtinguished() const;
 	const LightSourcesContainer& GetLightSources() const;
 	const DirectedLightSourcesContainer& GetDirectedLightSources() const;
 
@@ -183,6 +184,7 @@ public:
 	void ProcessMessage( const Messages::WallPosition& message );
 	void ProcessMessage( const Messages::ItemState& message );
 	void ProcessMessage( const Messages::StaticModelState& message );
+	void ProcessMessage( const Messages::StaticLightState& message );
 	void ProcessMessage( const Messages::SpriteEffectBirth& message );
 	void ProcessMessage( const Messages::ParticleEffectBirth& message );
 	void ProcessMessage( const Messages::FullscreenBlendEffect& message );
@@ -230,6 +232,9 @@ private:
 	DynamicItemsContainer dynamic_items_;
 
 	LightFlashes light_flashes_;
+
+	// Flags of static map lights, extinguished by destroying of their models (lamps).
+	std::vector<bool> static_lights_extinguished_;
 	LightSourcesContainer light_sources_;
 	DirectedLightSourcesContainer directed_light_sources_;
 

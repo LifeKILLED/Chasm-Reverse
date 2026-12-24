@@ -20,6 +20,8 @@ MapState::MapState(
 {
 	PC_ASSERT( map_data_ != nullptr );
 
+	static_lights_extinguished_.resize( map_data_->lights.size() );
+
 	dynamic_walls_.resize( map_data_->dynamic_walls.size() );
 
 	for( unsigned int w= 0u; w < dynamic_walls_.size(); w++ )
@@ -111,6 +113,11 @@ const MapState::DynamicItemsContainer& MapState::GetDynamicItems() const
 const MapState::LightFlashes& MapState::GetLightFlashes() const
 {
 	return light_flashes_;
+}
+
+const std::vector<bool>& MapState::GetStaticLightsExtinguished() const
+{
+	return static_lights_extinguished_;
 }
 
 const MapState::LightSourcesContainer& MapState::GetLightSources() const
@@ -506,6 +513,14 @@ void MapState::ProcessMessage( const Messages::StaticModelState& message )
 	}
 
 	static_model.visible= message.visible;
+}
+
+void MapState::ProcessMessage( const Messages::StaticLightState& message )
+{
+	if( message.light_index >= static_lights_extinguished_.size() )
+		return;
+
+	static_lights_extinguished_[ message.light_index ]= message.extinguished;
 }
 
 void MapState::ProcessMessage( const Messages::SpriteEffectBirth& message )

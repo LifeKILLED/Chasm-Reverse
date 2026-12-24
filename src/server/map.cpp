@@ -156,6 +156,8 @@ Map::Map(
 		out_model.animation_start_frame= 0u;
 	}
 
+	static_lights_extinguished_.resize( map_data_->lights.size() );
+
 	// Stop some models on map start.
 	for( const unsigned short stop_animation : map_data_->stopani_commands )
 	{
@@ -1986,6 +1988,19 @@ void Map::SendMessagesForNewlyConnectedPlayer( MessagesSender& messages_sender )
 
 		messages_sender.SendReliableMessage( message );
 	}
+
+	// Send state of extinguished static lights (destroyed lamps).
+	for( unsigned int i= 0u; i < static_lights_extinguished_.size(); i++ )
+	{
+		if( !static_lights_extinguished_[i] )
+			continue;
+
+		Messages::StaticLightState message;
+		message.light_index= static_cast<unsigned short>( i );
+		message.extinguished= true;
+
+		messages_sender.SendReliableMessage( message );
+	}
 }
 
 void Map::SendUpdateMessages( MessagesSender& messages_sender ) const
@@ -2077,6 +2092,9 @@ void Map::SendUpdateMessages( MessagesSender& messages_sender ) const
 	for( const Messages::RotatingLightSourceDeath& message : rotating_light_sources_death_messages_ )
 		messages_sender.SendReliableMessage( message );
 
+	for( const Messages::StaticLightState& message : static_lights_state_messages_ )
+		messages_sender.SendReliableMessage( message );
+
 	for( const Messages::ParticleEffectBirth& message : particles_effects_messages_ )
 		messages_sender.SendUnreliableMessage( message );
 	for( const Messages::FullscreenBlendEffect& message : fullscreen_blend_messages_ )
@@ -2127,6 +2145,7 @@ void Map::ClearUpdateEvents()
 	map_events_sounds_messages_.clear();
 	monster_linked_sounds_messages_.clear();
 	monsters_sounds_messages_.clear();
+	static_lights_state_messages_.clear();
 }
 
 void Map::ActivateProcedure( const unsigned int procedure_number, const Time current_time )
@@ -2675,6 +2694,26 @@ void Map::DestroyModel( const unsigned int model_index )
 
 	EmitModelDestructionEffects( model_index );
 
+	// Extinguish decorative light of the model, if it has one (e.g. a lamp).
+	// Only breakable models have linked lights. Procedure "explode" command can destroy
+	// any model here, so check blow effect explicitly.
+	if( model.model_id < map_data_->models_description.size() &&
+		map_data_->models_description[ model.model_id ].blow_effect != 0 )
+	{
+		const unsigned int light_index= FindLightIndexNear( model.pos.xy() );
+
+		if( light_index < map_data_->lights.size() &&
+			!static_lights_extinguished_[ light_index ] )
+		{
+			static_lights_extinguished_[ light_index ]= true;
+
+			static_lights_state_messages_.emplace_back();
+			Messages::StaticLightState& message= static_lights_state_messages_.back();
+			message.light_index= static_cast<unsigned short>( light_index );
+			message.extinguished= true;
+		}
+	}
+
 	model.model_id++; // now, this model has other model type
 
 	// Reset animation. Animation must be consistent with model.
@@ -2686,6 +2725,33 @@ void Map::DestroyModel( const unsigned int model_index )
 		model.health= map_data_->models_description[ model.model_id ].break_limit;
 	else
 		model.health= 0;
+}
+
+unsigned int Map::FindLightIndexNear( const m_Vec2& pos ) const
+{
+	// Decorative lights of breakable models are placed at model positions with a
+	// small offset (typically less than 0.15). Independent lights are placed not
+	// closer than ~0.5. So this tolerance separates lamp lights from others.
+	const float c_match_tolerance_sqr= 0.3f * 0.3f;
+
+	unsigned int result_index= static_cast<unsigned int>( map_data_->lights.size() );
+	float best_distance_sqr= c_match_tolerance_sqr;
+
+	for( unsigned int i= 0u; i < map_data_->lights.size(); i++ )
+	{
+		const m_Vec2 light_pos= map_data_->lights[i].pos;
+		const float dx= light_pos.x - pos.x;
+		const float dy= light_pos.y - pos.y;
+		const float distance_sqr= dx * dx + dy * dy;
+
+		if( distance_sqr <= best_distance_sqr )
+		{
+			best_distance_sqr= distance_sqr;
+			result_index= i;
+		}
+	}
+
+	return result_index;
 }
 
 void Map::DoExplosionDamage(

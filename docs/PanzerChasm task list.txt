@@ -37,8 +37,7 @@ Zadaci, v çelom, raspoloženy v porädke prioriteta.
 * Svetovyje vspuški pri popadanii v monstrov.
 * Naloženije na steny svetokart iz *.map fajla, vmesto ispoljzovanija svetokarty
   pola.
-* Dorabotki dinamiceskogo osvescenija. Gašenije razbityh fonarej. Naloženije
-  tenej na dinamiceskije steny.
+* Dorabotki dinamiceskogo osvescenija. Naloženije tenej na dinamiceskije steny.
 * Pylevoj šlejf ot ošmötkov, podnätije pyli upavšimi telami monstrov.
 * Miganije pri vklücenii istocnikov sveta, poroždajemyh komandoj "source"
   proçedur.

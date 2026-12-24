@@ -68,6 +68,11 @@ void Map::Save( SaveStream& save_stream ) const
 		}
 	}
 
+	// Extinguished static lights (destroyed lamps)
+	save_stream.WriteUInt32( static_cast<uint32_t>( static_lights_extinguished_.size() ) );
+	for( const bool extinguished : static_lights_extinguished_ )
+		save_stream.WriteBool( extinguished );
+
 	// Items
 	save_stream.WriteUInt32( static_cast<uint32_t>( items_.size() ) );
 	for( const Item& item : items_ )
@@ -271,6 +276,18 @@ Map::Map(
 			load_stream.ReadFloat( model.linked_rotating_light->radius );
 			load_stream.ReadFloat( model.linked_rotating_light->brightness );
 		}
+	}
+
+	// Extinguished static lights (destroyed lamps)
+	unsigned int static_lights_count;
+	load_stream.ReadUInt32( static_lights_count );
+	PC_ASSERT( static_lights_count == map_data_->lights.size() );
+	static_lights_extinguished_.resize( static_lights_count );
+	for( unsigned int i= 0u; i < static_lights_extinguished_.size(); i++ )
+	{
+		bool extinguished= false;
+		load_stream.ReadBool( extinguished );
+		static_lights_extinguished_[i]= extinguished;
 	}
 
 	// Items

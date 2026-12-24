@@ -492,6 +492,31 @@ void MapDrawerGL::Draw(
 		return;
 
 	UpdateDynamicWalls( map_state.GetDynamicWalls() );
+
+	// Extinguish static lights, which models are destroyed (e.g. lamps).
+	{
+		const std::vector<bool>& static_lights_extinguished= map_state.GetStaticLightsExtinguished();
+
+		if( static_lights_extinguished.size() != static_lights_extinguished_handled_.size() )
+			static_lights_extinguished_handled_.assign( static_lights_extinguished.size(), false );
+
+		for( unsigned int i= 0u; i < static_lights_extinguished.size(); i++ )
+		{
+			if( !static_lights_extinguished[i] )
+			{
+				// Light is not extinguished anymore (new map state), allow to handle it again.
+				static_lights_extinguished_handled_[i]= false;
+				continue;
+			}
+
+			if( static_lights_extinguished_handled_[i] )
+				continue;
+
+			static_lights_extinguished_handled_[i]= true;
+			map_light_.ExtinguishLight( i, map_state );
+		}
+	}
+
 	map_light_.Update( map_state );
 
 	m_Mat4 translate;
